@@ -1,32 +1,32 @@
 {
-	"name": "mharj-etag-tools",
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:5-24-trixie",
-	"customizations": {
-		"vscode": {
-			"extensions": [
-				"streetsidesoftware.code-spell-checker",
-				"dbaeumer.vscode-eslint",
-				"esbenp.prettier-vscode",
-				"mutantdino.resourcemonitor",
-				"vitest.explorer",
-				"biomejs.biome",
-				"github.vscode-github-actions"
-			]
-		}
-	},
+  "name": "mharj-etag-tools",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-24-trixie",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "streetsidesoftware.code-spell-checker",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "mutantdino.resourcemonitor",
+        "vitest.explorer",
+        "biomejs.biome",
+        "github.vscode-github-actions"
+      ]
+    }
+  },
 
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	// "features": {},
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  // "features": {},
 
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// "forwardPorts": [],
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  // "forwardPorts": [],
 
-	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "pnpm i"
+  // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": "pnpm i"
 
-	// Configure tool-specific properties.
-	// "customizations": {},
+  // Configure tool-specific properties.
+  // "customizations": {},
 
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
+  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  // "remoteUser": "root"
 }
