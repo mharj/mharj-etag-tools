@@ -24,7 +24,8 @@ Cache validation example with state (i.e. redux)
 ```typescript
 const todo = getState().todo; // IEtagObject<PlaceholderObjectType | undefined>
 const headers = new Headers();
-if (haveETag(todo)) { // Checks if todo is IWithEtagObject type (has actual ETag value)
+if (haveETag(todo)) {
+	// Checks if todo is IWithEtagObject type (has actual ETag value)
 	headers.set('if-none-match', getETag(todo)); // Attaches ETag header from last state
 }
 const res = await fetch('https://jsonplaceholder.typicode.com/todos/1', {headers});

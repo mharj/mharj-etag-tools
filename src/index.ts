@@ -1,5 +1,3 @@
-import {Err, type IResult, Ok} from '@luolapeikko/result-option';
-
 const notValidEtag = 'data is not ETag object';
 
 export interface IEtagObject<T = unknown> {
@@ -9,6 +7,16 @@ export interface IEtagObject<T = unknown> {
 
 interface IWithEtagObject<T = unknown> extends IEtagObject<T> {
 	readonly etag: string;
+}
+
+/**
+ * Type guard to check if an object is an IEtagObject shape object.
+ * @param {IEtagObject} data - The object to validate.
+ * @template T data
+ * @return {data is IEtagObject<T>} True if the object is an ETag object, false otherwise.
+ */
+export function isEtagObject<T = unknown>(data: IEtagObject<T>): data is IEtagObject<T> {
+	return typeof data === 'object' && data !== null && 'etag' in data && 'data' in data;
 }
 
 /**
@@ -30,19 +38,49 @@ export function wrapEtag<T = unknown>(data: T, etag: string | null = null): IEta
 }
 
 /**
+ * Result Generator callbacks
+ * @example
+ * [(value) => Ok(value), (err) => Err(err)] // for results
+ * [(value) => Effect.succeed(value), (err) => Effect.fail(err)] // for effects
+ */
+export type ResGen<Ok, Err, IOk, IErr> = [(value: Ok) => IOk, (reason: Err) => IErr];
+
+/**
  * Unwraps the data from an ETag object.
  * @example
  * unWrapEtag({data: 'asd', etag: '123'}) // 'asd'
+ * unWrapEtag({data: 'asd', etag: '123'}, [(value) => Ok(value), (err) => Err(err)]) // Ok('asd') or Err(TypeError)
  * @param etagObject ETag Object
  * @template T data
  * @return {<T>} object data
  * @throws {TypeError} if `etagObject` is not an ETag object type
  */
-export function unWrapEtag<T = unknown>(etagObject: IEtagObject<T>): T {
+export function unWrapEtag<T = unknown>(etagObject: IEtagObject<T>): T;
+/**
+ * Unwraps the data from an ETag object.
+ * @example
+ * unWrapEtag({data: 'asd', etag: '123'}) // 'asd'
+ * unWrapEtag({data: 'asd', etag: '123'}, [(value) => Ok(value), (err) => Err(err)]) // Ok('asd') or Err(TypeError)
+ * @param etagObject ETag Object
+ * @param {ResGen<T, TypeError, IOk, IErr>} callbacks Optional callbacks for handling success and error wrapping (Result, Effect, etc.)
+ * @template T data
+ * @template IOk success instance callback return type
+ * @template IErr error instance callback return type
+ * @return {<T>} object data
+ * @throws {TypeError} if `etagObject` is not an ETag object type
+ */
+export function unWrapEtag<T, IOk, IErr>(etagObject: IEtagObject<T>, callbacks: ResGen<T, TypeError, IOk, IErr>): IOk | IErr;
+export function unWrapEtag<T, IOk, IErr>(etagObject: IEtagObject<T>, callbacks?: ResGen<T, TypeError, IOk, IErr>): T | IOk | IErr {
+	const [resolve, reject] = callbacks ?? [
+		(value): T => value,
+		(err): never => {
+			throw err;
+		},
+	];
 	if (!isEtagObject(etagObject)) {
-		throw new TypeError(notValidEtag);
+		return reject(new TypeError(notValidEtag));
 	}
-	return etagObject.data;
+	return resolve(etagObject.data);
 }
 
 /**
@@ -51,13 +89,11 @@ export function unWrapEtag<T = unknown>(etagObject: IEtagObject<T>): T {
  * unWrapEtagResult({data: 'asd', etag: '123'}).unwrap() // 'asd'
  * @param etagObject ETag Object
  * @template T data
+ * @deprecated Use `unWrapEtag` with `[(value) => Ok(value), (err) => Err(err)]` callback argument instead.
  * @return {IResult<T, TypeError>} object data as Result
  */
-export function unWrapEtagResult<T = unknown>(etagObject: IEtagObject<T>): IResult<T, TypeError> {
-	if (!isEtagObject(etagObject)) {
-		return Err(new TypeError(notValidEtag));
-	}
-	return Ok(etagObject.data);
+export function unWrapEtagResult<T = unknown>(_etagObject: IEtagObject<T>): never {
+	throw new SyntaxError('use unWrapEtag with [(value) => Ok(value), (err) => Err(err)] callback argument');
 }
 
 /**
@@ -69,11 +105,31 @@ export function unWrapEtagResult<T = unknown>(etagObject: IEtagObject<T>): IResu
  * @return {string} The ETag value.
  * @throws {TypeError} If the input is not an ETag object.
  */
-export function getETag<T = unknown>(etagObject: IWithEtagObject<T>): string {
+export function getETag<T = unknown>(etagObject: IWithEtagObject<T>): string;
+/**
+ * Retrieves the ETag value from an ETag object.
+ * @example
+ * getETag({data: 'asd', etag: '123'}) // '123'
+ * @param etagObject ETag Object
+ * @param {ResGen<T, TypeError, IOk, IErr>} callbacks Optional callbacks for handling success and error wrapping (Result, Effect, etc.)
+ * @template T data
+ * @template IOk success instance callback return type
+ * @template IErr error instance callback return type
+ * @return {string} The ETag value.
+ * @throws {TypeError} If the input is not an ETag object.
+ */
+export function getETag<T, IOk, IErr>(etagObject: IWithEtagObject<T>, callbacks: ResGen<string, TypeError, IOk, IErr>): IOk | IErr;
+export function getETag<T, IOk, IErr>(etagObject: IWithEtagObject<T>, callbacks?: ResGen<string, TypeError, IOk, IErr>): string | IOk | IErr {
+	const [resolve, reject] = callbacks ?? [
+		(value): string => value,
+		(err): never => {
+			throw err;
+		},
+	];
 	if (!isEtagObject(etagObject)) {
-		throw new TypeError(notValidEtag);
+		return reject(new TypeError(notValidEtag));
 	}
-	return etagObject.etag;
+	return resolve(etagObject.etag);
 }
 
 /**
@@ -81,14 +137,12 @@ export function getETag<T = unknown>(etagObject: IWithEtagObject<T>): string {
  * @example
  * getETagResult({data: 'asd', etag: '123'}).unwrap() // '123'
  * @param etagData ETag Object
+ * @deprecated Use `getETag` with `[(value) => Ok(value), (err) => Err(err)]` callback argument instead.
  * @template T data
  * @return {IResult<string, TypeError>} ETag value as Result
  */
-export function getETagResult<T = unknown>(etagData: IWithEtagObject<T>): IResult<string, TypeError> {
-	if (!isEtagObject(etagData)) {
-		return Err(new TypeError(notValidEtag));
-	}
-	return Ok(etagData.etag);
+export function getETagResult<T = unknown>(_etagData: IWithEtagObject<T>): never {
+	throw new SyntaxError('use getETag with [(value) => Ok(value), (err) => Err(err)] callback argument');
 }
 
 /**
@@ -104,16 +158,6 @@ export function haveETag<T = unknown>(etagData: IEtagObject<T>): etagData is IWi
 		return false;
 	}
 	return etagData.etag !== null;
-}
-
-/**
- * Type guard to check if an object is an IEtagObject shape object.
- * @param {IEtagObject} data - The object to validate.
- * @template T data
- * @return {data is IEtagObject<T>} True if the object is an ETag object, false otherwise.
- */
-export function isEtagObject<T = unknown>(data: IEtagObject<T>): data is IEtagObject<T> {
-	return typeof data === 'object' && data !== null && 'etag' in data && 'data' in data;
 }
 
 /**

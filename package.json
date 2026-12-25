@@ -20,7 +20,8 @@
         "build": "tsdown src/index.ts --minify --sourcemap --format cjs,esm --dts --clean",
         "prepublishOnly": "npm run build",
         "test": "vitest test --run --no-isolate --coverage",
-        "lint": "biome check",
+        "lint": "oxlint",
+        "format": "oxfmt --write",
         "validate": "tsc --noEmit --project tsconfig.test.json"
     },
     "repository": "github:mharj/mharj-etag-tools",
@@ -37,18 +38,18 @@
     },
     "homepage": "https://github.com/mharj/mharj-etag-tools#readme",
     "devDependencies": {
-        "@biomejs/biome": "^2.6.6",
         "@luolapeikko/result-option": "^2.4.0",
-        "@types/node": "^24.19.2",
-        "@vitest/coverage-v8": "^5.1.0",
-        "c8": "^12.0.0",
-        "tsdown": "^0.23.7",
-        "typescript": "^7.0.2",
-        "vite": "^8.3.6",
-        "vitest": "^5.1.0"
+        "@types/node": "^24.19.5",
+        "@vitest/coverage-v8": "^5.1.2",
+        "effect": "^4.2.2",
+        "lefthook": "^2.3.3",
+        "oxfmt": "^0.84.0",
+        "oxlint": "^1.99.0",
+        "tsdown": "^0.23.12",
+        "tsrs": "^7.1.0",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.6",
+        "vitest": "^5.1.2"
     },
-    "peerDependencies": {
-        "@luolapeikko/result-option": ">= 1.0.0"
-    },
-    "packageManager": "pnpm@12.4.2+sha512.08adc6613180275c7c9edada39dcf08c9c61ad4e7eaf330a4f3461f102b0f907423454d117f98e72d47fef0616070644d7bffc973a6a57f5090a6d7c368b07c9"
+    "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }

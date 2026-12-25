@@ -1,3 +1,5 @@
+import {Err, Ok} from '@luolapeikko/result-option';
+import {Effect} from 'effect';
 import {describe, expect, it} from 'vitest';
 import {getETag, getETagResult, getEtagHeader, haveETag, type IEtagObject, unWrapEtag, unWrapEtagResult, wrapEtag} from '../src/index';
 
@@ -24,16 +26,30 @@ describe('etag utils', function () {
 			expect(() => getETag('123123123' as any)).to.throw(TypeError, 'data is not ETag object');
 		});
 	});
-	describe('unWrapEtagResult', function () {
+	describe('unWrapEtag with Results', function () {
 		it('test unwrap data', function () {
-			expect(unWrapEtagResult({data: 'hello', etag: '123'}).unwrap()).to.be.eql('hello');
-			expect(unWrapEtagResult({data: ['hello'], etag: '123'}).unwrap()).to.be.eql(['hello']);
+			expect(unWrapEtag({data: 'hello', etag: '123'}, [(value) => Ok(value), (err) => Err(err)]).unwrap()).to.be.eql('hello');
+			expect(unWrapEtag({data: ['hello'], etag: '123'}, [(value) => Ok(value), (err) => Err(err)]).unwrap()).to.be.eql(['hello']);
 		});
 		it('should not unwrap data from broken object', function () {
-			expect(() => unWrapEtagResult('123123123' as any).unwrap()).to.throw(TypeError, 'data is not ETag object');
+			expect(() => unWrapEtag('123123123' as any, [(value) => Ok(value), (err) => Err(err)]).unwrap()).to.throw(TypeError, 'data is not ETag object');
 		});
-		it('should not get etag from broken object', function () {
-			expect(() => unWrapEtagResult('123123123' as any).unwrap()).to.throw(TypeError, 'data is not ETag object');
+	});
+	describe('unWrapEtag with Effect', function () {
+		it('test unwrap data', function () {
+			expect(Effect.runSync(unWrapEtag({data: 'hello', etag: '123'}, [(value) => Effect.succeed(value), (err) => Effect.fail(err)]))).to.be.eql('hello');
+			expect(Effect.runSync(unWrapEtag({data: ['hello'], etag: '123'}, [(value) => Effect.succeed(value), (err) => Effect.fail(err)]))).to.be.eql(['hello']);
+		});
+		it('should not unwrap data from broken object', function () {
+			expect(() => Effect.runSync(unWrapEtag('123123123' as any, [(value) => Effect.succeed(value), (err) => Effect.fail(err)]))).to.throw(
+				TypeError,
+				'data is not ETag object',
+			);
+		});
+	});
+	describe('unWrapEtagResult', function () {
+		it('should throw syntax error', function () {
+			expect(() => unWrapEtagResult({data: 'hello', etag: '123'})).to.throw('use unWrapEtag with [(value) => Ok(value), (err) => Err(err)] callback argument');
 		});
 	});
 	describe('haveETag', function () {
@@ -54,17 +70,25 @@ describe('etag utils', function () {
 			}
 			expect(getETag(data)).to.be.eql('123');
 		});
-	});
-	describe('getETagResult', function () {
-		it('tests to read etag', function () {
+		it('tests to read etag with Result', function () {
 			const data: IEtagObject<string> = {data: 'asd', etag: '123'};
 			if (!haveETag(data)) {
 				throw new Error('should not happen');
 			}
-			expect(getETagResult(data).unwrap()).to.be.eql('123');
+			expect(getETag(data, [(value) => Ok(value), (err) => Err(err)]).unwrap()).to.be.eql('123');
 		});
-		it('tests to read etag', function () {
-			expect(() => getETagResult('123123123' as any).unwrap()).to.throw(TypeError, 'data is not ETag object');
+		it('tests to read etag with Effect', function () {
+			const data: IEtagObject<string> = {data: 'asd', etag: '123'};
+			if (!haveETag(data)) {
+				throw new Error('should not happen');
+			}
+			expect(Effect.runSync(getETag(data, [(value) => Effect.succeed(value), (err) => Effect.fail(err)]))).to.be.eql('123');
+		});
+	});
+
+	describe('getETagResult', function () {
+		it('should throw syntax error', function () {
+			expect(() => getETagResult({data: 'asd', etag: '123'})).to.throw('use getETag with [(value) => Ok(value), (err) => Err(err)] callback argument');
 		});
 	});
 	describe('getEtagHeader', function () {
